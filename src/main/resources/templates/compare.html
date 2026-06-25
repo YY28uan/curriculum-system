@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>跨校对比分析</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background: #F9F2EF;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: #ffffff;
+            color: #2c2c2c;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #FCCEB4;
+        }
+        .header h1 {
+            font-weight: 600;
+            font-size: 1.5rem;
+        }
+        .header p {
+            color: #7a6a62;
+            margin-top: 4px;
+        }
+        .back-btn {
+            background: #F9F2EF;
+            border: 1px solid #FCCEB4;
+            padding: 8px 16px;
+            border-radius: 30px;
+            color: #2c2c2c;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            transition: 0.15s;
+        }
+        .back-btn:hover {
+            background: #FCCEB4;
+        }
+        .tab-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            background: white;
+            border: 1px solid #FCCEB4;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            color: #5a4a42;
+        }
+        .tab.active {
+            background: #ABD7FB;
+            color: #1c2c3a;
+            border-color: #ABD7FB;
+        }
+        .tab:hover:not(.active) {
+            background: #f5ede9;
+        }
+        .panel {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid #FCCEB4;
+        }
+        .search-card {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #FCCEB4;
+        }
+        .search-card input {
+            padding: 10px 16px;
+            width: 250px;
+            margin-right: 10px;
+            border: 1px solid #e6ddd8;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.15s;
+        }
+        .search-card input:focus {
+            border-color: #F98C53;
+            box-shadow: 0 0 0 3px rgba(249, 140, 83, 0.12);
+        }
+        .search-card button {
+            background: #F98C53;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.15s;
+        }
+        .search-card button:hover {
+            background: #e07a42;
+        }
+        .result-area {
+            margin-top: 20px;
+        }
+        .course-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .course-table th, .course-table td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid #f0e8e4;
+        }
+        .course-table th {
+            background: #F9F2EF;
+            color: #2c2c2c;
+            font-weight: 600;
+            border-bottom: 2px solid #FCCEB4;
+        }
+        .compare-box {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .compare-col {
+            flex: 1;
+            background: #F9F2EF;
+            padding: 15px 18px;
+            border-radius: 12px;
+            border: 1px solid #FCCEB4;
+        }
+        .compare-col h4 {
+            margin-bottom: 15px;
+            color: #2c2c2c;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .compare-col h4 span {
+            font-weight: 400;
+            color: #7a6a62;
+            font-size: 0.85rem;
+        }
+        .loading { text-align: center; padding: 40px; color: #8a7a72; }
+        .nlp-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #e6ddd8;
+            border-radius: 30px;
+            margin-bottom: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+        .nlp-input:focus {
+            border-color: #F98C53;
+        }
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 12px;
+        }
+        @media (max-width: 768px) {
+            .compare-box {
+                flex-direction: column;
+            }
+            .search-card input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            .tab {
+                padding: 8px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>跨校培养方案对比分析</h1>
+        <p>西南财经大学 vs 上海财经大学</p>
+        <button class="back-btn" onclick="location.href='/'">← 返回首页</button>
+    </div>
+
+    <div class="tab-bar">
+        <button class="tab active" onclick="showPanel('course-compare')">课程对比</button>
+        <button class="tab" onclick="showPanel('credit-compare')">学分对比</button>
+    </div>
+
+    <div id="course-compare" class="panel">
+        <div class="search-card">
+            <input type="text" id="compareMajor" placeholder="专业名称（如：金融学）" value="金融学">
+            <button onclick="compareCourses()">对比课程设置</button>
+        </div>
+        <div id="course-result" class="result-area">
+            <div class="loading">请选择专业进行对比</div>
+        </div>
+    </div>
+
+    <div id="credit-compare" class="panel" style="display:none">
+        <div class="search-card">
+            <input type="text" id="creditMajor" placeholder="专业名称（如：金融学）" value="金融学">
+            <button onclick="compareCredits()">对比学分要求</button>
+        </div>
+        <div id="credit-result" class="result-area">
+            <div class="loading">请选择专业进行对比</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showPanel(panelId) {
+        document.querySelectorAll('.panel').forEach(panel => {
+            panel.style.display = 'none';
+        });
+        document.getElementById(panelId).style.display = 'block';
+
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+    }
+
+    async function compareCourses() {
+        const majorName = document.getElementById('compareMajor').value;
+        if (!majorName) {
+            alert('请输入专业名称');
+            return;
+        }
+
+        const resultDiv = document.getElementById('course-result');
+        resultDiv.innerHTML = '<div class="loading">加载中...</div>';
+
+        try {
+            const res = await fetch(`/api/compare/courses?majorName=${encodeURIComponent(majorName)}`);
+            const data = await res.json();
+
+            if (data.success && data.data) {
+                let swufeCourses = data.data.filter(c => c.univId === 'U01');
+                let sufeCourses = data.data.filter(c => c.univId === 'U02');
+
+                let html = `
+                    <div class="compare-box">
+                        <div class="compare-col">
+                            <h4>西南财经大学 <span>(${swufeCourses.length}门)</span></h4>
+                            <table class="course-table">
+                                <thead><tr><th>课程名称</th><th>性质</th><th>学分</th></tr></thead>
+                                <tbody>
+                `;
+                swufeCourses.forEach(c => {
+                    html += `<tr><td>${c.courseName}</td><td>${c.nature}</td><td>${c.credits}</td></tr>`;
+                });
+                html += `</tbody></table></div>
+                        <div class="compare-col">
+                            <h4>上海财经大学 <span>(${sufeCourses.length}门)</span></h4>
+                            <table class="course-table">
+                                <thead><tr><th>课程名称</th><th>性质</th><th>学分</th></tr></thead>
+                                <tbody>`;
+                sufeCourses.forEach(c => {
+                    html += `<tr><td>${c.courseName}</td><td>${c.nature}</td><td>${c.credits}</td></tr>`;
+                });
+                html += `</tbody></table></div></div>`;
+                resultDiv.innerHTML = html;
+            } else {
+                resultDiv.innerHTML = `<div class="loading">未找到专业 "${majorName}" 的课程数据</div>`;
+            }
+        } catch(e) {
+            resultDiv.innerHTML = `<div class="loading">查询失败: ${e.message}</div>`;
+        }
+    }
+
+    async function compareCredits() {
+        const majorName = document.getElementById('creditMajor').value;
+        if (!majorName) {
+            alert('请输入专业名称');
+            return;
+        }
+
+        const resultDiv = document.getElementById('credit-result');
+        resultDiv.innerHTML = '<div class="loading">加载中...</div>';
+
+        try {
+            const res = await fetch(`/api/compare/credits?majorName=${encodeURIComponent(majorName)}`);
+            const data = await res.json();
+
+            if (data.success && data.data && data.data.length > 0) {
+                let html = `<div class="compare-box">`;
+                data.data.forEach(item => {
+                    html += `
+                        <div class="compare-col" style="text-align:center">
+                            <h4>${item.univName}</h4>
+                            <div style="font-size: 48px; color: #F98C53; font-weight: bold;">${item.credits}</div>
+                            <div style="color: #7a6a62;">总学分</div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                resultDiv.innerHTML = html;
+            } else {
+                resultDiv.innerHTML = `<div class="loading">未找到专业 "${majorName}" 的学分数据</div>`;
+            }
+        } catch(e) {
+            resultDiv.innerHTML = `<div class="loading">查询失败: ${e.message}</div>`;
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程培养方案查询系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F9F2EF;
+            min-height: 100vh;
+            padding: 24px;
+            color: #2c2c2c;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .header h1 {
+            font-weight: 500;
+            font-size: 2rem;
+            letter-spacing: -0.02em;
+            color: #2c2c2c;
+        }
+        .header p {
+            color: #7a6a62;
+            margin-top: 6px;
+        }
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 28px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #FCCEB4;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.02);
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: #F98C53;
+            box-shadow: 0 8px 24px rgba(249, 140, 83, 0.08);
+        }
+        .card .icon {
+            font-size: 2.4rem;
+            font-weight: 300;
+            color: #ABD7FB;
+            margin-bottom: 8px;
+        }
+        .card h2 {
+            font-weight: 500;
+            font-size: 1rem;
+            color: #2c2c2c;
+            margin-bottom: 6px;
+        }
+        .card p {
+            font-size: 0.8rem;
+            color: #8a7a72;
+        }
+        .footer {
+            text-align: center;
+            color: #8a7a72;
+            font-size: 0.8rem;
+            margin-top: 48px;
+            border-top: 1px solid #FCCEB4;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>课程培养方案查询系统</h1>
+        <p>西南财经大学 · 上海财经大学</p>
+    </div>
+    <div class="card-grid">
+        <div class="card" onclick="location.href='/required-courses'">
+            <div class="icon">◈</div>
+            <h2>必修课列表</h2>
+            <p>查询专业全部必修课程</p>
+        </div>
+        <div class="card" onclick="location.href='/course-info'">
+            <div class="icon">◉</div>
+            <h2>课程信息查询</h2>
+            <p>查询课程学分、学时</p>
+        </div>
+        <div class="card" onclick="location.href='/total-credits'">
+            <div class="icon">◊</div>
+            <h2>总学分要求</h2>
+            <p>查询专业毕业总学分</p>
+        </div>
+        <div class="card" onclick="location.href='/majors-by-course'">
+            <div class="icon">◇</div>
+            <h2>开课专业查询</h2>
+            <p>查询开设某课程的专业</p>
+        </div>
+        <div class="card" onclick="location.href='/search'">
+            <div class="icon">○</div>
+            <h2>课程搜索</h2>
+            <p>关键词模糊搜索</p>
+        </div>
+        <div class="card" onclick="location.href='/compare'">
+            <div class="icon">⊞</div>
+            <h2>跨校对比分析</h2>
+            <p>对比两校课程与学分</p>
+        </div>
+        <div class="card" onclick="location.href='/ai-query'">
+            <div class="icon">⊡</div>
+            <h2>智能问答系统</h2>
+            <p>自然语言提问查询</p>
+        </div>
+    </div>
+    <div class="footer">课程培养方案对比分析 · 数据仅供示意</div>
+</div>
+</body>
+</html>

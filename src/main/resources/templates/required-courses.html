@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>必修课列表</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F9F2EF;
+            padding: 24px;
+            color: #2c2c2c;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border: 1px solid #FCCEB4;
+        }
+        .header h1 { font-weight: 500; font-size: 1.6rem; }
+        .back-btn {
+            background: #F9F2EF;
+            border: 1px solid #FCCEB4;
+            padding: 6px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            color: #2c2c2c;
+            margin-top: 8px;
+        }
+        .back-btn:hover { background: #FCCEB4; }
+        .search-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border: 1px solid #FCCEB4;
+        }
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .search-row input, .search-row select {
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #e6ddd8;
+            background: #ffffff;
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 180px;
+        }
+        .search-row input:focus, .search-row select:focus {
+            border-color: #F98C53;
+        }
+        .search-row button {
+            background: #F98C53;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .search-row button:hover { background: #e07a42; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #FCCEB4;
+        }
+        th {
+            background: #F9F2EF;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            color: #2c2c2c;
+            border-bottom: 1px solid #FCCEB4;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0e8e4;
+        }
+        .loading { text-align: center; padding: 40px; color: #8a7a72; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>必修课列表</h1>
+        <button class="back-btn" onclick="location.href='/'">← 返回首页</button>
+    </div>
+    <div class="search-card">
+        <div class="search-row">
+            <input type="text" id="majorName" placeholder="专业名称（如：金融学）" value="金融学">
+            <select id="univName">
+                <option value="">全部学校</option>
+                <option value="西南财经大学" selected>西南财经大学</option>
+                <option value="上海财经大学">上海财经大学</option>
+            </select>
+            <button onclick="search()">查询</button>
+        </div>
+    </div>
+    <div id="result" class="loading">请输入专业名称并选择学校</div>
+</div>
+<script>
+    async function search() {
+        const major = document.getElementById('majorName').value;
+        const univ = document.getElementById('univName').value;
+        if (!major) { alert('请输入专业名称'); return; }
+        if (!univ) { alert('请选择学校'); return; }
+        document.getElementById('result').innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch(`/api/required-courses?majorName=${encodeURIComponent(major)}&univName=${encodeURIComponent(univ)}`);
+            const data = await res.json();
+            if (data.success && data.data?.length) {
+                let html = `<table><thead><tr><th>序号</th><th>课程代码</th><th>课程名称</th><th>类型</th><th>性质</th><th>学分</th><th>总学时</th><th>周学时</th></tr></thead><tbody>`;
+                data.data.forEach((c, i) => {
+                    html += `<tr><td>${i+1}</td><td>${c.elementId || '-'}</td><td>${c.elementName || '-'}</td><td>${c.elementType || '-'}</td><td>${c.courseNature || '必修'}</td><td>${c.credits || '-'}</td><td>${c.hoursTotal || '-'}</td><td>${c.hoursWeekly || '-'}</td></tr>`;
+                });
+                html += `</tbody></table><div style="padding:12px 16px;background:#F9F2EF;">共 ${data.count} 门必修课</div>`;
+                document.getElementById('result').innerHTML = html;
+            } else {
+                document.getElementById('result').innerHTML = '<div class="loading">未找到相关课程</div>';
+            }
+        } catch(e) {
+            document.getElementById('result').innerHTML = '<div class="loading">查询失败</div>';
+        }
+    }
+</script>
+</body>
+</html>

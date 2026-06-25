@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 智能问答</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F9F2EF;
+            padding: 24px;
+            color: #2c2c2c;
+        }
+        .container { max-width: 900px; margin: 0 auto; }
+        .header {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border: 1px solid #FCCEB4;
+        }
+        .header h1 { font-weight: 500; font-size: 1.6rem; }
+        .header p { color: #7a6a62; }
+        .back-btn {
+            background: #F9F2EF;
+            border: 1px solid #FCCEB4;
+            padding: 6px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        .back-btn:hover { background: #FCCEB4; }
+        .chat-box {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 24px 28px;
+            border: 1px solid #FCCEB4;
+        }
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid #e6ddd8;
+            font-size: 0.9rem;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+        }
+        textarea:focus { border-color: #F98C53; }
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 16px 0 12px;
+        }
+        .btn-row button {
+            background: #F98C53;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-row button:hover { background: #e07a42; }
+        .example-btn {
+            background: #F9F2EF !important;
+            color: #2c2c2c !important;
+            border: 1px solid #FCCEB4 !important;
+            padding: 6px 18px !important;
+            font-size: 0.8rem !important;
+        }
+        .example-btn:hover { background: #FCCEB4 !important; }
+        .result {
+            background: #F9F2EF;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-top: 16px;
+            border: 1px solid #FCCEB4;
+        }
+        pre {
+            background: #2c2c2c;
+            color: #f0f0f0;
+            padding: 14px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-size: 0.8rem;
+        }
+        .loading { text-align: center; padding: 20px; color: #8a7a72; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>AI 智能问答系统</h1>
+        <p>接入 DeepSeek API，支持自然语言提问</p>
+        <button class="back-btn" onclick="location.href='/'">← 返回首页</button>
+    </div>
+    <div class="chat-box">
+        <textarea id="question" rows="3" placeholder="请输入问题，例如：&#10;西南财经大学金融学有哪些必修课？&#10;金融学在西南财大和上财的总学分分别是多少？"></textarea>
+        <div class="btn-row">
+            <button onclick="ask()">提问</button>
+            <button class="example-btn" onclick="setQuestion('西南财经大学金融学有哪些必修课？')">金融学必修课</button>
+            <button class="example-btn" onclick="setQuestion('金融学在西南财大和上财的总学分分别是多少？')">学分对比</button>
+            <button class="example-btn" onclick="setQuestion('高等数学这门课的学分是多少？')">高数信息</button>
+        </div>
+        <div id="result" class="result">等待提问...</div>
+    </div>
+</div>
+<script>
+    function setQuestion(text) {
+        document.getElementById('question').value = text;
+        ask();
+    }
+    async function ask() {
+        const question = document.getElementById('question').value;
+        if (!question) { alert('请输入问题'); return; }
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = '<div class="loading">思考中...</div>';
+        try {
+            const res = await fetch('/api/nl/query', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question })
+            });
+            const data = await res.json();
+            if (data.success) {
+                resultDiv.innerHTML = `
+                    <div><strong>生成的 SQL：</strong></div>
+                    <pre style="background:#e8f4f8;color:#1c2c3a;">${escapeHtml(data.generatedSQL)}</pre>
+                    <div><strong>查询结果（共 ${data.count} 条）：</strong></div>
+                    <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                `;
+            } else {
+                resultDiv.innerHTML = `<div style="color:#d9534f;">错误：${data.error}</div>`;
+            }
+        } catch(e) {
+            resultDiv.innerHTML = `<div style="color:#d9534f;">请求失败：${e.message}</div>`;
+        }
+    }
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/[&<>]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;' }[m] || m));
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>课程信息查询</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #F9F2EF;
+            padding: 24px;
+            color: #2c2c2c;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border: 1px solid #FCCEB4;
+        }
+        .header h1 { font-weight: 500; font-size: 1.6rem; }
+        .back-btn {
+            background: #F9F2EF;
+            border: 1px solid #FCCEB4;
+            padding: 6px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        .back-btn:hover { background: #FCCEB4; }
+        .search-card {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            border: 1px solid #FCCEB4;
+        }
+        .search-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .search-row input {
+            padding: 10px 16px;
+            border-radius: 40px;
+            border: 1px solid #e6ddd8;
+            font-size: 0.9rem;
+            outline: none;
+            min-width: 260px;
+        }
+        .search-row input:focus { border-color: #F98C53; }
+        .search-row button {
+            background: #F98C53;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 40px;
+            font-weight: 500;
+            color: #ffffff;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .search-row button:hover { background: #e07a42; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #ffffff;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid #FCCEB4;
+        }
+        th {
+            background: #F9F2EF;
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 500;
+            border-bottom: 1px solid #FCCEB4;
+        }
+        td {
+            padding: 10px 16px;
+            border-bottom: 1px solid #f0e8e4;
+        }
+        .loading { text-align: center; padding: 40px; color: #8a7a72; }
+        .result-info { padding: 12px 16px; background: #F9F2EF; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>课程信息查询</h1>
+        <button class="back-btn" onclick="location.href='/'">← 返回首页</button>
+    </div>
+    <div class="search-card">
+        <div class="search-row">
+            <input type="text" id="courseName" placeholder="课程名称（如：高等数学）">
+            <button onclick="search()">查询</button>
+        </div>
+    </div>
+    <div id="result" class="loading">请输入课程名称进行查询</div>
+</div>
+<script>
+    async function search() {
+        const name = document.getElementById('courseName').value;
+        if (!name) { alert('请输入课程名称'); return; }
+        document.getElementById('result').innerHTML = '<div class="loading">加载中...</div>';
+        try {
+            const res = await fetch(`/api/course-info?courseName=${encodeURIComponent(name)}`);
+            const data = await res.json();
+            if (data.success && data.data?.length) {
+                let html = `<table><thead><tr><th>课程代码</th><th>课程名称</th><th>课程类型</th><th>学分</th><th>周学时</th><th>总学时</th><th>开课学校</th></tr></thead><tbody>`;
+                data.data.forEach(c => {
+                    html += `<tr><td>${c.elementId || '-'}</td><td>${c.elementName || '-'}</td><td>${c.elementType || '-'}</td><td>${c.credits || '-'}</td><td>${c.hoursWeekly || '-'}</td><td>${c.hoursTotal || '-'}</td><td>${c.univName || '-'}</td></tr>`;
+                });
+                html += `</tbody></table><div class="result-info">共 ${data.count} 条课程信息</div>`;
+                document.getElementById('result').innerHTML = html;
+            } else {
+                document.getElementById('result').innerHTML = '<div class="loading">未找到课程</div>';
+            }
+        } catch(e) {
+            document.getElementById('result').innerHTML = '<div class="loading">查询失败</div>';
+        }
+    }
+</script>
+</body>
+</html>
